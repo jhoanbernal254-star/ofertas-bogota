@@ -119,6 +119,27 @@
     if (Array.isArray(ad.cats) && ad.cats.length) return ad.cats.slice(0, C.maxCats);
     return ad.categoria ? [ad.categoria] : [];
   };
+  // Nombre de una categoría para mostrar: si eligió "Otros sectores" y escribió cuál, se muestra eso.
+  PB.catLabel = function (ad, name) { return name === C.OTHER && ad && ad.catOther ? ad.catOther : name; };
+  // Texto del cliente con respeto a párrafos, saltos de línea, listas con "-" y **negrita**. Todo como texto (seguro).
+  PB.richText = function (parent, text) {
+    var lines = String(text || '').replace(/\r/g, '').split('\n'), p = null, ul = null;
+    function inline(node, s) {
+      var parts = s.split('**');
+      if (parts.length < 3 || parts.length % 2 === 0) { node.appendChild(document.createTextNode(s.replace(/\*\*/g, ''))); return; }
+      parts.forEach(function (x, i) { if (!x) return; if (i % 2) node.appendChild(PB.el('strong', '', x)); else node.appendChild(document.createTextNode(x)); });
+    }
+    lines.forEach(function (raw) {
+      var s = raw.trim();
+      if (!s) { p = null; ul = null; return; }
+      var m = s.match(/^[-•*]\s+(.*)$/);
+      if (m && !/^\*\*/.test(s)) { p = null; if (!ul) { ul = PB.el('ul', 'rt-list'); parent.appendChild(ul); } var li = PB.el('li'); inline(li, m[1]); ul.appendChild(li); return; }
+      ul = null;
+      if (!p) { p = PB.el('p', 'rt-p'); parent.appendChild(p); } else p.appendChild(document.createElement('br'));
+      inline(p, s);
+    });
+    return parent;
+  };
   PB.waNum = function (n) { var d = String(n || '').replace(/\D/g, ''); return d.length === 10 ? '57' + d : d; };
   PB.waLink = function (num, text) { return 'https://wa.me/' + num + '?text=' + encodeURIComponent(text); };
 
@@ -198,7 +219,13 @@
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
     archive: '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
     x: '<path d="M18 6 6 18M6 6l12 12"/>',
-    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    paw: '<circle cx="6" cy="10" r="1.8"/><circle cx="10" cy="6" r="1.8"/><circle cx="14" cy="6" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M12 12c-3 0-5.5 3-5.5 5.5 0 1.5 1.2 2.5 2.8 2.5 1 0 1.7-.5 2.7-.5s1.7.5 2.7.5c1.6 0 2.8-1 2.8-2.5C17.5 15 15 12 12 12z"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h6"/>',
+    dumbbell: '<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>',
+    gift: '<rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8C10 8 7.500 7 7.500 5.500S10 3 12 8zM12 8c2 0 4.500-1 4.500-2.500S14 3 12 8z"/>',
+    truck: '<path d="M2 6h11v10H2zM13 9h5l3 3v4h-8"/><circle cx="7" cy="17.500" r="1.800"/><circle cx="17" cy="17.500" r="1.800"/>',
+    flower: '<circle cx="12" cy="6.500" r="2.500"/><circle cx="12" cy="17.500" r="2.500"/><circle cx="6.500" cy="12" r="2.500"/><circle cx="17.500" cy="12" r="2.500"/><circle cx="12" cy="12" r="1.500"/>'
   };
   PB.svg = function (name) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (P[name] || P.tag) + '</svg>';
@@ -286,16 +313,16 @@
     a.href = '#anuncio-' + ad.id;
     var img = PB.el('div', 'deal-img');
     img.appendChild(PB.imageBlock(ad, false));
-    if (ad.offer) img.appendChild(PB.el('span', 'pill y', PB.clip(ad.offer, 16)));
     if (featured && ad.tier !== 'pequeno') { var f = PB.el('span', 'pill n'); f.appendChild(PB.ic('star')); f.appendChild(document.createTextNode(' Destacado')); img.appendChild(f); }
     a.appendChild(img);
     var b = PB.el('div', 'deal-b');
     var cats = PB.adCats(ad);
-    if (cats.length && ad.tier !== 'pequeno') { var t = PB.el('div', 'tags'); cats.slice(0, 2).forEach(function (c) { t.appendChild(PB.el('span', 'tag', c)); }); b.appendChild(t); }
+    if (cats.length && ad.tier !== 'pequeno') { var t = PB.el('div', 'tags'); cats.slice(0, 2).forEach(function (c) { t.appendChild(PB.el('span', 'tag', PB.catLabel(ad, c))); }); b.appendChild(t); }
     b.appendChild(PB.el('h3', '', PB.clip(ad.brand || ad.headline || 'Negocio', 40)));
     if (ad.headline) b.appendChild(PB.el('p', 'deal-h', PB.clip(ad.headline, 60)));
     var op = ad.hours && PB.openNow ? PB.openNow(ad.hours) : null;
     if (op) b.appendChild(PB.el('p', 'deal-open ' + (op.open ? 'on' : 'off'), op.open ? 'Abierto ahora' : 'Cerrado ahora'));
+    if (ad.offer) { var of = PB.el('p', 'deal-offer'); of.appendChild(PB.ic('tag')); of.appendChild(PB.el('span', '', PB.clip(ad.offer, 60))); b.appendChild(of); }
     var loc = PB.locLine(ad);
     if (loc) { var l = PB.el('p', 'deal-loc'); l.appendChild(PB.ic('pin')); l.appendChild(document.createTextNode(' ' + loc)); b.appendChild(l); }
     a.appendChild(b);

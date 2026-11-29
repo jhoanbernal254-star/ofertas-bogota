@@ -21,7 +21,7 @@
       brand: $('f-brand').value.trim(), headline: $('f-head').value.trim(), body: $('f-body').value.trim(),
       offer: $('f-offer').value.trim(), hours: $('f-hours').value.trim(),
       loc: $('f-loc').value, barrio: $('f-barrio').value.trim(), addr: $('f-addr').value.trim(),
-      legal: $('f-legal').value.trim(), doc: $('f-doc').value.trim(), wa: $('f-wa').value, phone: $('f-phone').value, mail: $('f-email').value, web: $('f-web').value, brief: $('f-brief').value.trim()
+      catOther: $('f-catother').value.trim(), legal: $('f-legal').value.trim(), doc: $('f-doc').value.trim(), wa: $('f-wa').value, phone: $('f-phone').value, mail: $('f-email').value, web: $('f-web').value, brief: $('f-brief').value.trim()
     };
   }
 
@@ -57,9 +57,8 @@
     var only = designOnly();
     if (step === 1) {
       if (v.brand.length < 2) return bad(1, 'Escribe el nombre de tu negocio.', 'f-brand');
-      if (!only && !wantsDesign() && !W.file && v.headline.length < 3) return bad(1, 'Escribe el título de tu anuncio (mínimo 3 letras), o sube tu diseño en el paso 3.', 'f-head');
-      if (v.legal.length < 3) return bad(1, 'Escribe tu nombre completo o razón social para el contrato.', 'f-legal');
-      if (v.doc.replace(/\D/g, '').length < 5) return bad(1, 'Escribe tu cédula o NIT (solo números).', 'f-doc');
+      if (!only && !wantsDesign() && !W.file && v.headline.length < 3) return bad(1, 'Escribe el título de tu anuncio (mínimo 3 letras), o sube tu diseño en el paso 4.', 'f-head');
+      if (v.doc && v.doc.replace(/\D/g, '').length < 5) return bad(1, 'La cédula o NIT parece incompleta. Puedes dejarla vacía.', 'f-doc');
       var wa = PB.normPhone(v.wa), ph = PB.normPhone(v.phone), ml = PB.normMail(v.mail), wb = PB.normWeb(v.web);
       if (wa === null) return bad(1, 'El WhatsApp no parece válido. Escribe solo el número.', 'f-wa');
       if (ph === null) return bad(1, 'El teléfono no parece válido.', 'f-phone');
@@ -70,13 +69,14 @@
     if (step === 2 && !only) {
       if (!v.loc) return bad(2, 'Elige la localidad o el municipio.', 'f-loc');
       if (!W.cats.length) return bad(2, 'Elige al menos una categoría.', null);
+      if (W.cats.indexOf(C.OTHER) >= 0 && v.catOther.length < 3) return bad(2, 'Cuéntanos cuál es tu sector (escríbelo en el cuadro que apareció).', 'f-catother');
     }
-    if (step === 3) {
-      if (wantsDesign()) { if (v.brief.length < 10) return bad(3, 'Cuéntanos qué necesitas para el diseño (mínimo 10 letras).', 'f-brief'); }
-      else if (!only && !W.file) return bad(3, 'Sube tu imagen, o elige "Necesito un diseño".', 'f-file');
-      if (!only && C.hasTop(W.tier) && !wantsDesign() && !W.fileTop) return bad(3, 'Sube también la imagen del banner de arriba (1600 × 320 px), o elige "Necesito un diseño".', 'f-file-top');
+    if (step === 3 && W.tier && PB.capLeft(W.tier) === 0) return bad(3, 'Ese espacio no tiene cupos. Elige otro.', null);
+    if (step === 4) {
+      if (wantsDesign()) { if (v.brief.length < 10) return bad(4, 'Cuéntanos qué necesitas para el diseño (mínimo 10 letras).', 'f-brief'); }
+      else if (!only && !W.file) return bad(4, 'Sube tu imagen, o elige "Necesito un diseño".', 'f-file');
+      if (!only && C.hasTop(W.tier) && !wantsDesign() && !W.fileTop) return bad(4, 'Sube también la imagen del banner de arriba (1600 × 320 px), o elige "Necesito un diseño".', 'f-file-top');
     }
-    if (step === 4 && W.tier && PB.capLeft(W.tier) === 0) return bad(4, 'Ese espacio no tiene cupos. Elige otro.', null);
     if (step === 5 && !$('x-terms').checked) return bad(5, 'Acepta las condiciones para continuar.', 'x-terms');
     PB.setMsg($('msg'), '', '');
     return true;
@@ -133,7 +133,7 @@
       id: 'preview', tier: tier, brand: v.brand || 'Tu negocio',
       headline: (W.file && !wantsDesign()) ? '' : (v.headline || 'Título de tu anuncio'),
       body: v.body || 'Cuenta qué ofreces, horarios o promociones.',
-      cats: W.cats.length ? W.cats : ['Otros sectores'], localidad: v.loc || 'Localidad', barrio: v.barrio, offer: v.offer, pal: W.pal,
+      cats: W.cats.length ? W.cats : ['Otros sectores'], catOther: v.catOther, localidad: v.loc || 'Localidad', barrio: v.barrio, offer: v.offer, pal: W.pal,
       media: (W.file && !wantsDesign()) ? { url: W.fileURL, type: 'image' } : null, f: f
     };
   }
@@ -175,9 +175,9 @@
     row('Negocio', v.brand); row('Contrato a nombre de', v.legal && (v.legal + (v.doc ? ' · ' + v.doc : '')));
     if (!designOnly()) {
       row('Título', (W.file && !wantsDesign()) ? '' : v.headline);
-      row('Oferta', v.offer); row('Horario', v.hours);
+      row('Promoción', v.offer); row('Horario', v.hours);
       row('Ubicación', [v.addr, v.barrio, v.loc].filter(Boolean).join(' · '));
-      row('Categorías', W.cats.join(', '));
+      row('Categorías', W.cats.map(function (x) { return x === C.OTHER && v.catOther ? 'Otros: ' + v.catOther : x; }).join(', '));
     }
     row('Contacto', [v.wa && 'WhatsApp ' + v.wa, v.phone && 'Tel ' + v.phone, v.mail, v.web].filter(Boolean).join(' · '));
     row('Diseño', wantsDesign() ? 'Lo creamos nosotros (' + t.pieces + (t.pieces === 1 ? ' pieza' : ' piezas') + ')' : (W.file ? 'Tu imagen: ' + W.file.name + (C.hasTop(W.tier) && W.fileTop ? ' · Banner de arriba: ' + W.fileTop.name : '') : 'Sin imagen (tarjeta de color)'));
@@ -195,6 +195,7 @@
     }
     renderSteps();
     renderCats();
+    var cob = $('catOtherBox'); cob.hidden = W.cats.indexOf(C.OTHER) < 0;
     // zonas según localidad
     var loc = $('f-loc').value, fb = $('f-barrio');
     fb.disabled = !loc;
@@ -216,7 +217,8 @@
       swt.hidden = false; swt.textContent = 'Tu imagen mide ' + fdt.w + ' × ' + fdt.h + ' px. Se recortará a ' + tp.w + ' × ' + tp.h + ' px. Súbela con esa medida para que no se corte.';
     } else swt.hidden = true;
     var lm = $('lblMain'); lm.hidden = !dest;
-    lm.textContent = 'Imagen 1 · Para tu tarjeta ' + (W.tier ? C.tiers[W.tier].label : '') + ' (portada, ofertas y directorio)';
+    lm.textContent = 'Imagen 1 · Tarjeta del ' + (W.tier ? C.tiers[W.tier].label : '') + ' (' + (W.tier ? C.tiers[W.tier].size.w + ' × ' + C.tiers[W.tier].size.h + ' px' : '') + '): portada, ofertas y directorio';
+    $('lblTop').textContent = 'Imagen 2 · Banner de arriba, de lado a lado (' + C.topSize.w + ' × ' + C.topSize.h + ' px)';
     var tm = $('thumbMain'); tm.hidden = !W.file || !W.fileURL; if (W.file && W.fileURL) tm.src = W.fileURL;
     var tt = $('thumbTop'); tt.hidden = !W.fileTop || !W.fileTopURL; if (W.fileTop && W.fileTopURL) tt.src = W.fileTopURL;
     $('pickedTop').hidden = !W.fileTop;
@@ -273,7 +275,7 @@
   function resetAll() {
     clearFile(); clearTop();
     $('form').reset();
-    ['c-brand:40', 'c-head:60', 'c-body:300', 'c-offer:16', 'c-hours:70', 'c-barrio:60', 'c-addr:100', 'c-brief:400'].forEach(function (s) { var p = s.split(':'); $(p[0]).textContent = '0/' + p[1]; });
+    ['c-brand:40', 'c-head:60', 'c-body:1000', 'c-offer:60', 'c-hours:70', 'c-barrio:60', 'c-addr:100', 'c-brief:400'].forEach(function (s) { var p = s.split(':'); $(p[0]).textContent = '0/' + p[1]; });
     W.step = 1; W.need = false; W.cats = []; W.promo = false; W.file2 = null; W.pieces = 1;
     PB.renderWizard();
   }
@@ -289,7 +291,7 @@
       W.busy = true; $('payBtn').disabled = true;
       PB.setMsg(am, W.acct === 'up' ? 'Creando tu cuenta…' : 'Entrando…', '');
       try {
-        if (W.acct === 'up') await PB.B.signUp(vals().legal, mail, pass); else await PB.B.signIn(mail, pass);
+        if (W.acct === 'up') await PB.B.signUp(vals().legal || vals().brand, mail, pass); else await PB.B.signIn(mail, pass);
         for (var i = 0; i < 40 && !state.user; i++) await new Promise(function (r) { setTimeout(r, 100); });
       } catch (err) { PB.setMsg(am, PB.errText(err), 'err'); W.busy = false; $('payBtn').disabled = false; return; }
       W.busy = false; $('payBtn').disabled = false;
@@ -308,7 +310,7 @@
         tier: W.tier, days: W.days, designPieces: design ? W.pieces : 0, designBrief: design ? v.brief : '',
         usePromo: false,
         legalName: v.legal, docId: v.doc, brand: v.brand, headline: (only || (W.file && !design)) ? '' : v.headline, body: only ? '' : v.body,
-        offer: only ? '' : v.offer, hours: only ? '' : v.hours,
+        offer: only ? '' : v.offer, catOther: only ? '' : v.catOther, hours: only ? '' : v.hours,
         cats: only ? [] : W.cats.slice(), categoria: only ? '' : W.cats[0], localidad: only ? '' : v.loc,
         barrio: v.barrio, address: v.addr,
         whatsapp: PB.normPhone(v.wa) || '', phone: PB.normPhone(v.phone) || '', mail: PB.normMail(v.mail) || '', web: PB.normWeb(v.web) || '',
@@ -324,7 +326,7 @@
   }
 
   // ---------- Borrador (se guarda en este navegador; no incluye cédula/NIT ni la imagen) ----------
-  var DRAFT = 'pb-draft-v1', DF = ['f-brand', 'f-head', 'f-body', 'f-offer', 'f-hours', 'f-loc', 'f-barrio', 'f-addr', 'f-legal', 'f-wa', 'f-phone', 'f-email', 'f-web', 'f-brief'], dTimer = null;
+  var DRAFT = 'pb-draft-v1', DF = ['f-brand', 'f-head', 'f-body', 'f-offer', 'f-catother', 'f-hours', 'f-loc', 'f-barrio', 'f-addr', 'f-legal', 'f-wa', 'f-phone', 'f-email', 'f-web', 'f-brief'], dTimer = null;
   function saveDraft() {
     try {
       var d = { t: Date.now(), f: {}, tier: W.tier, days: W.days, need: W.need, pieces: W.pieces, pal: W.pal, cats: W.cats, step: Math.min(W.step, 5) };
@@ -387,7 +389,7 @@
       });
       pl.appendChild(b);
     });
-    [['f-brand', 'c-brand', 40], ['f-head', 'c-head', 60], ['f-body', 'c-body', 300], ['f-offer', 'c-offer', 16], ['f-hours', 'c-hours', 70], ['f-barrio', 'c-barrio', 60], ['f-addr', 'c-addr', 100], ['f-brief', 'c-brief', 400]].forEach(function (f) {
+    [['f-brand', 'c-brand', 40], ['f-head', 'c-head', 60], ['f-body', 'c-body', 1000], ['f-offer', 'c-offer', 60], ['f-catother', 'c-catother', 40], ['f-hours', 'c-hours', 70], ['f-barrio', 'c-barrio', 60], ['f-addr', 'c-addr', 100], ['f-brief', 'c-brief', 400]].forEach(function (f) {
       $(f[0]).addEventListener('input', function () { $(f[1]).textContent = $(f[0]).value.length + '/' + f[2]; renderPreview(); renderRecap(); });
     });
     $('f-loc').addEventListener('input', function () { $('f-barrio').value = ''; PB.renderWizard(); });

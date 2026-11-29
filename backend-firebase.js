@@ -135,7 +135,7 @@
       tier: d.renewOf ? '' : (d.tier || ''), renewOf: d.renewOf || '', designPieces: d.renewOf ? 0 : (d.designPieces || 0),
       legalName: String(d.legalName || '').slice(0, 80), docId: String(d.docId || '').slice(0, 20),
       designBrief: String(d.designBrief || '').slice(0, 400), usePromo: !!(d.usePromo && d.tier && !d.renewOf),
-      brand: d.brand || '', headline: d.headline || '', body: d.body || '', categoria: d.categoria || '', cats: Array.isArray(d.cats) ? d.cats.slice(0, C.maxCats) : [], offer: String(d.offer || '').slice(0, 16), hours: String(d.hours || '').slice(0, 70), localidad: d.localidad || '',
+      brand: d.brand || '', headline: d.headline || '', body: d.body || '', categoria: d.categoria || '', cats: Array.isArray(d.cats) ? d.cats.slice(0, C.maxCats) : [], offer: String(d.offer || '').slice(0, 60), catOther: String(d.catOther || '').slice(0, 40), hours: String(d.hours || '').slice(0, 70), localidad: d.localidad || '',
       barrio: d.barrio || '', address: d.address || '', whatsapp: d.whatsapp || '', phone: d.phone || '', mail: d.mail || '', web: d.web || '',
       pal: d.pal || 0, media: null, amount: 0, days: d.days == null ? C.termDays : Number(d.days)
     };
@@ -144,7 +144,7 @@
       var snap = await F.getDoc(F.doc(db, 'ads', d.renewOf));
       if (!snap.exists() || snap.data().uid !== u.uid) throw fail('permission-denied', 'No puedes renovar este anuncio.');
       var ad = snap.data();
-      ['brand', 'headline', 'body', 'categoria', 'cats', 'offer', 'hours', 'localidad', 'barrio', 'address', 'whatsapp', 'phone', 'mail', 'web', 'pal'].forEach(function (k) { o[k] = ad[k] == null ? o[k] : ad[k]; });
+      ['brand', 'headline', 'body', 'categoria', 'cats', 'catOther', 'offer', 'hours', 'localidad', 'barrio', 'address', 'whatsapp', 'phone', 'mail', 'web', 'pal'].forEach(function (k) { o[k] = ad[k] == null ? o[k] : ad[k]; });
       o.tier = ad.tier; o.media = ad.media || null; o.media2 = ad.media2 || null;
     } else if (d.file) {
       o.media = await prepImage(d.file, onProgress, o.tier && !o.designPieces ? C.tiers[o.tier].size : null);
@@ -160,7 +160,7 @@
     var draft = o.designPieces > 0;
     var ad = {
       uid: o.uid, orderId: o.id, tier: o.tier, brand: o.brand, headline: o.headline, body: o.body || '',
-      categoria: o.categoria, cats: o.cats || [], offer: o.offer || '', hours: o.hours || '', localidad: o.localidad, barrio: o.barrio || '', address: o.address || '',
+      categoria: o.categoria, cats: o.cats || [], catOther: o.catOther || '', offer: o.offer || '', hours: o.hours || '', localidad: o.localidad, barrio: o.barrio || '', address: o.address || '',
       whatsapp: o.whatsapp || '', phone: o.phone || '', mail: o.mail || '', web: o.web || '', pal: o.pal || 0,
       media: o.media ? { url: o.media.url, type: o.media.type } : null,
       media2: o.media2 ? { url: o.media2.url, type: 'image' } : null,
@@ -233,7 +233,7 @@
   B.saveAd = async function (d, file, onProgress, fileTop) {
     var now = Date.now();
     var fields = {
-      brand: d.brand, headline: d.headline, body: d.body, categoria: d.categoria, cats: d.cats || [], offer: d.offer || '', hours: d.hours || '', localidad: d.localidad, barrio: d.barrio,
+      brand: d.brand, headline: d.headline, body: d.body, categoria: d.categoria, cats: d.cats || [], catOther: d.catOther || '', offer: d.offer || '', hours: d.hours || '', localidad: d.localidad, barrio: d.barrio,
       address: d.address, whatsapp: d.whatsapp, phone: d.phone, mail: d.mail, web: d.web, pal: d.pal, tier: d.tier, active: !!d.active
     };
     if (file) { fields.media = await prepImage(file, onProgress, C.tiers[d.tier] && C.tiers[d.tier].size); }
@@ -292,8 +292,8 @@
     var baja = d.kind === 'baja';
     var n = { uid: u.uid, userEmail: u.email || '', dir: 'admin', kind: baja ? 'baja' : 'cambio', adId: String(d.adId).slice(0, 40), brand: String(d.brand || '').slice(0, 60),
       subject: (baja ? 'Pide eliminar: ' : 'Pide un cambio: ') + String(d.brand || '').slice(0, 50), text: String(d.text || '').slice(0, 500),
-      newOffer: String(d.newOffer || '').slice(0, 20), newText: String(d.newText || '').slice(0, 300), status: 'nuevo', at: Date.now(), read: true, adminRead: false };
-    if (file) n.media = await prepImage(file, null, null, 220000);
+      newOffer: String(d.newOffer || '').slice(0, 60), newText: String(d.newText || '').slice(0, 1000), mediaFor: d.mediaFor === 'top' ? 'top' : 'card', status: 'nuevo', at: Date.now(), read: true, adminRead: false };
+    if (file) { var t = d.tierKey && C.tiers[d.tierKey]; n.media = d.mediaFor === 'top' ? await prepImage(file, null, C.topSize, 220000) : await prepImage(file, null, t && t.size ? t.size : null, 220000); }
     await F.addDoc(F.collection(db, 'notices'), n);
   };
   B.patchNotice = function (id, patch) { return F.updateDoc(F.doc(db, 'notices', id), patch); };
@@ -308,7 +308,7 @@
     if (apply && ad) {
       var f = {};
       if (n.kind === 'baja') { f.active = false; f.offReason = 'Lo pediste tú: ' + (n.text || 'baja del anuncio'); f.offAt = Date.now(); }
-      else { if (n.newOffer) f.offer = n.newOffer; if (n.newText) f.body = n.newText; if (n.media) f.media = n.media; }
+      else { if (n.newOffer) f.offer = n.newOffer; if (n.newText) f.body = n.newText; if (n.media) f[n.mediaFor === 'top' ? 'media2' : 'media'] = n.media; }
       if (Object.keys(f).length) await F.updateDoc(F.doc(db, 'ads', ad.id), f);
     }
     await F.updateDoc(F.doc(db, 'notices', n.id), { status: status, answer: comment, adminRead: true });

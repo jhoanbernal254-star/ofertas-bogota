@@ -105,7 +105,8 @@
     // Categorías
     var counts = countBy(PB.adCats);
     var cg = $('catGrid'); cg.textContent = '';
-    C.categorias.forEach(function (name) {
+    var allCats = PB.catsOpen, catList = allCats ? C.categorias : C.categorias.slice(0, 10);
+    catList.forEach(function (name) {
       var m = C.catMeta[name] || {}, n = counts[name] || 0;
       var b = el('button', 'cat'); b.type = 'button';
       var ic = el('span', 'cat-ic'); ic.appendChild(PB.ic(m.icon || 'store')); b.appendChild(ic);
@@ -115,6 +116,9 @@
       b.addEventListener('click', function () { PB.setFilters({ cat: name }); PB.go('#directorio'); });
       cg.appendChild(b);
     });
+    var cm = $('catMore');
+    if (!cm) { cm = el('button', 'btn out'); cm.type = 'button'; cm.id = 'catMore'; cm.style.margin = '18px auto 0'; cm.style.display = 'flex'; cm.addEventListener('click', function () { PB.catsOpen = !PB.catsOpen; PB.renderHome(); }); cg.parentNode.insertBefore(cm, cg.nextSibling); }
+    cm.textContent = PB.catsOpen ? 'Mostrar menos categorías' : 'Ver todas las categorías (' + C.categorias.length + ')';
 
     // Ofertas destacadas
     var dest = sortAds(vis.filter(function (a) { return a.tier === 'destacado' || a.tier === 'premium'; })).slice(0, 6);
@@ -223,8 +227,8 @@
   var FEATURES = {
     pequeno: ['Ficha con contacto y WhatsApp', 'Aparece en búsquedas y filtros', 'Estadísticas de visitas y clics'],
     mediano: ['Todo lo del espacio pequeño', 'Foto grande en el directorio', 'Hasta 3 categorías'],
-    destacado: ['Todo lo del espacio mediano', 'Banner de lado a lado arriba de todas las páginas', 'Tarjeta en las ofertas destacadas de la portada', 'Prioridad en los resultados y sello amarillo'],
-    premium: ['Banner de lado a lado arriba de todas las páginas', 'Rota con solo 4 anuncios más (5 cupos)', 'Primero en las ofertas destacadas de la portada', 'Todo lo del plan Destacado']
+    destacado: ['Todo lo del espacio mediano', 'Tarjeta en las ofertas destacadas de la portada', 'Prioridad en los resultados y sello amarillo', 'Una sola imagen (la de la tarjeta)'],
+    premium: ['Banner de lado a lado arriba de todas las páginas (1600 × 320 px)', 'Rota con solo 4 anuncios más (5 cupos)', 'Primero en las ofertas destacadas de la portada', 'Todo lo del plan Destacado (2 imágenes: banner y tarjeta)']
   };
   var planDays = 30;
   PB.renderPlanes = function () {
@@ -283,7 +287,7 @@
   PB.renderFicha = function () {
     var body = $('fichaBody');
     var ad = state.fichaId ? PB.findAd(state.fichaId) : null;
-    var sig = ad ? [ad.id, ad.active, ad.endsAt, ad.headline, ad.body, ad.offer, ad.hours, ad.brand, ad.pal, ad.media && ad.media.url, state.ads.length].join(':') : 'none:' + state.status;
+    var sig = ad ? [ad.id, ad.active, ad.endsAt, ad.headline, ad.body, ad.offer, ad.catOther, ad.hours, ad.brand, ad.pal, ad.media && ad.media.url, state.ads.length].join(':') : 'none:' + state.status;
     if (sig === fichaShown) return;
     fichaShown = sig;
     body.textContent = '';
@@ -313,12 +317,12 @@
     var grid = el('div', 'fch-grid');
     var fimg = el('div', 'fimg');
     fimg.appendChild(PB.imageBlock(ad, true));
-    if (ad.offer) { var fp = el('div', 'fprice'); fp.appendChild(el('b', '', PB.clip(ad.offer, 16))); if (ad.headline) fp.appendChild(el('small', '', PB.clip(ad.headline, 34))); fimg.appendChild(fp); }
     grid.appendChild(fimg);
     var info = el('div', 'finfo');
     if (PB.isFeatured(ad)) { var fb = el('span', 'fbadge'); fb.appendChild(PB.ic('star')); fb.appendChild(document.createTextNode(' Negocio destacado')); info.appendChild(fb); }
     info.appendChild(el('h1', '', PB.clip(ad.brand || ad.headline || 'Negocio', 40)));
     if (ad.headline) info.appendChild(el('p', 'fsub', PB.clip(ad.headline, 60)));
+    if (ad.offer) { var fo = el('div', 'foffer'); fo.appendChild(PB.ic('tag')); var fot = el('div'); fot.appendChild(el('small', '', 'Promoción')); fot.appendChild(el('b', '', PB.clip(ad.offer, 60))); fo.appendChild(fot); info.appendChild(fo); }
     var addr = [ad.address, ad.barrio, ad.localidad].filter(Boolean).join(' · ');
     if (addr) { var fa = el('p', 'faddr'); fa.appendChild(PB.ic('pin')); fa.appendChild(el('span', '', PB.clip(addr, 160))); info.appendChild(fa); }
     var opn = ad.hours ? PB.openNow(ad.hours) : null;
@@ -349,7 +353,9 @@
     var main = el('div', 'in fbody');
     var left = el('div');
     left.appendChild(el('h2', '', 'Sobre el negocio'));
-    left.appendChild(el('p', '', ad.body ? PB.clip(ad.body, 300) : 'Este negocio todavía no agregó una descripción.'));
+    var about = el('div', 'about-card');
+    if (ad.body) PB.richText(about, ad.body); else about.appendChild(el('p', 'rt-p', 'Este negocio todavía no agregó una descripción.'));
+    left.appendChild(about);
     left.appendChild(el('h3', '', 'Encuéntralo también en'));
     left.appendChild(el('p', 'fine', 'Una sola publicación, visible en todas sus clasificaciones.'));
     var chips = el('div', 'chips-row');
@@ -358,7 +364,7 @@
       b.addEventListener('click', function () { PB.setFilters(f); PB.go('#directorio'); });
       chips.appendChild(b);
     }
-    cats.forEach(function (c) { chiplink(PB.catIcon(c), c, { cat: c }); });
+    cats.forEach(function (c) { chiplink(PB.catIcon(c), PB.catLabel(ad, c), { cat: c }); });
     if (ad.localidad) chiplink('pin', ad.localidad, { loc: ad.localidad });
     if (ad.barrio) chiplink('pin', ad.barrio, { loc: ad.localidad || '', zona: ad.barrio });
     left.appendChild(chips);

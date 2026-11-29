@@ -9,7 +9,7 @@
   Los valores de aquí son los iniciales; lo que guardes desde el panel de administración tiene prioridad.
 */
 window.PB_CONFIG = {
-  version: '2026.11.28-a',
+  version: '2026.11.28-c',
   mode: 'firebase', // 'demo' | 'firebase'
   brand: 'Ofertas Bogotá', // nombre provisional, cámbialo cuando lo definas
   functionsRegion: 'us-central1',
@@ -52,7 +52,7 @@ window.PB_CONFIG = {
   // "cap" es el máximo de anuncios activos al mismo tiempo (vacío = sin límite).
   tiers: {
     premium: { label: 'Banner Plus', short: 'Plus', price: 100000, group: 'plus', cap: 5, size: { w: 1200, h: 900 }, top: { w: 1600, h: 320 }, note: 'Arriba en todas las páginas (de lado a lado, rotando) y primero en las ofertas destacadas' },
-    destacado: { label: 'Anuncio destacado', short: 'Destacado', price: 40000, group: 'destacado', cap: 12, size: { w: 1200, h: 900 }, note: 'Sale en 2 lugares: arriba en todas las páginas (de lado a lado) y en las ofertas destacadas', top: { w: 1600, h: 320 } },
+    destacado: { label: 'Anuncio destacado', short: 'Destacado', price: 40000, group: 'destacado', cap: 12, size: { w: 1200, h: 900 }, note: 'Sale en las ofertas destacadas de la portada, con foto grande y sello amarillo' },
     mediano: { label: 'Espacio mediano', short: 'Mediano', price: 25000, group: 'estandar', size: { w: 800, h: 600 }, note: 'Ficha completa en el directorio, con foto grande' },
     pequeno: { label: 'Espacio pequeño', short: 'Pequeño', price: 15000, group: 'estandar', size: { w: 600, h: 600 }, note: 'Ficha en el directorio, en formato compacto' }
   },
@@ -111,18 +111,30 @@ window.PB_CONFIG = {
   promo: { enabled: false, limit: 0, until: '' },
 
   // Categorías del directorio. Cada anuncio puede estar en hasta 3.
-  categorias: ['Restaurantes y comidas', 'Tecnología', 'Belleza y cuidado personal', 'Ropa y calzado', 'Salud', 'Automotriz', 'Hogar', 'Servicios profesionales', 'Otros sectores'],
+  categorias: ['Restaurantes y comidas', 'Supermercados y tiendas', 'Tecnología', 'Belleza y cuidado personal', 'Ropa y calzado', 'Salud', 'Automotriz', 'Hogar', 'Construcción y ferretería', 'Servicios profesionales', 'Educación y cursos', 'Mascotas', 'Deportes y gimnasios', 'Eventos y entretenimiento', 'Turismo y hoteles', 'Transporte y mensajería', 'Artesanías y manualidades', 'Papelería y regalos', 'Bebés y niños', 'Flores y jardinería', 'Otros sectores'],
   maxCats: 3,
   catMeta: {
     'Restaurantes y comidas': { icon: 'utensils', desc: 'Corrientazos, panaderías, cafés y domicilios' },
+    'Supermercados y tiendas': { icon: 'cart', desc: 'Tiendas de barrio, minimercados y licoreras' },
     'Tecnología': { icon: 'cpu', desc: 'Celulares, computadores y reparación' },
     'Belleza y cuidado personal': { icon: 'sparkles', desc: 'Peluquerías, uñas, spa y barberías' },
     'Ropa y calzado': { icon: 'shirt', desc: 'Moda, zapatos y accesorios' },
     'Salud': { icon: 'stethoscope', desc: 'Odontología, ópticas y consultorios' },
     'Automotriz': { icon: 'car', desc: 'Talleres, lavaderos y repuestos' },
-    'Hogar': { icon: 'sofa', desc: 'Muebles, ferreterías y decoración' },
+    'Hogar': { icon: 'sofa', desc: 'Muebles, decoración y electrodomésticos' },
+    'Construcción y ferretería': { icon: 'gear', desc: 'Ferreterías, pinturas y acabados' },
     'Servicios profesionales': { icon: 'briefcase', desc: 'Contadores, abogados y asesorías' },
-    'Otros sectores': { icon: 'store', desc: 'Mascotas, papelerías y más' }
+    'Educación y cursos': { icon: 'book', desc: 'Colegios, academias y clases' },
+    'Mascotas': { icon: 'paw', desc: 'Veterinarias, alimentos y peluquería canina' },
+    'Deportes y gimnasios': { icon: 'dumbbell', desc: 'Gimnasios, deportes y ropa deportiva' },
+    'Eventos y entretenimiento': { icon: 'calendar', desc: 'Fiestas, música, recreación y eventos' },
+    'Turismo y hoteles': { icon: 'globe', desc: 'Hoteles, hostales y planes de viaje' },
+    'Transporte y mensajería': { icon: 'truck', desc: 'Domicilios, mudanzas y mensajería' },
+    'Artesanías y manualidades': { icon: 'palette', desc: 'Tejidos, arte y productos hechos a mano' },
+    'Papelería y regalos': { icon: 'gift', desc: 'Papelerías, detalles y fiestas' },
+    'Bebés y niños': { icon: 'star', desc: 'Ropa, juguetes y artículos para niños' },
+    'Flores y jardinería': { icon: 'flower', desc: 'Floristerías, plantas y jardines' },
+    'Otros sectores': { icon: 'store', desc: 'Si no encuentras el tuyo, cuéntanos cuál es' }
   },
 
   localidades: [
@@ -341,9 +353,10 @@ window.PB_CONFIG.discPct = function (days) {
 window.PB_CONFIG.topSize = { w: 1600, h: 320 };
 // ¿Este espacio también sale en la franja de arriba (y por eso pide una segunda imagen)?
 window.PB_CONFIG.hasTop = function (tier) { return !!(window.PB_CONFIG.tiers[tier] && window.PB_CONFIG.tiers[tier].top); };
+window.PB_CONFIG.OTHER = 'Otros sectores';
 window.PB_CONFIG.sizeLabel = function (tier) {
   var t = window.PB_CONFIG.tiers[tier];
-  return t && t.size ? t.size.w + ' × ' + t.size.h + ' px' : '';
+  return t && t.size ? t.size.w + ' × ' + t.size.h + ' px' + (t.top ? ' (tarjeta) y ' + t.top.w + ' × ' + t.top.h + ' px (banner de arriba)' : '') : '';
 };
 
 // Número de contrato: OB-PUB-<referencia del pedido>-<año>. La referencia es la misma que ve el cliente al pagar.

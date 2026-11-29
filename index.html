@@ -252,8 +252,8 @@
       <ol class="wprog" id="wprog" aria-label="Pasos del formulario">
         <li data-step="1"><span>1. Tu negocio</span></li>
         <li data-step="2"><span>2. Ubicación y categorías</span></li>
-        <li data-step="3"><span>3. Diseño</span></li>
-        <li data-step="4"><span>4. Espacio y tiempo</span></li>
+        <li data-step="3"><span>3. Espacio y tiempo</span></li>
+        <li data-step="4"><span>4. Diseño</span></li>
         <li data-step="5"><span>5. Resumen y envío</span></li>
       </ol>
       <div class="wlayout">
@@ -270,14 +270,15 @@
               <p class="fine">Lo primero que verán los clientes. Menciona tu oferta. Si subes tu propio diseño, es opcional.</p>
             </div>
             <div class="fld">
-              <label for="f-body">Descripción <span class="cnt" id="c-body">0/300</span></label>
-              <textarea id="f-body" maxlength="300" rows="3"></textarea>
-              <p class="fine">Productos, servicios, horarios y lo que te hace diferente.</p>
+              <label for="f-body">Descripción <span class="cnt" id="c-body">0/1000</span></label>
+              <textarea id="f-body" maxlength="1000" rows="6"></textarea>
+              <p class="fine">Productos, servicios, horarios y lo que te hace diferente. Los saltos de línea y párrafos se respetan. Para una lista, empieza cada línea con un guion (-). Para resaltar algo, ponlo entre dobles asteriscos: **así**.</p>
             </div>
             <div class="two">
               <div class="fld">
-                <label for="f-offer">Sello de oferta (opcional) <span class="cnt" id="c-offer">0/16</span></label>
-                <input id="f-offer" type="text" maxlength="16" placeholder="Ej. 2x1, -25%, $49.900">
+                <label for="f-offer">Promoción (opcional) <span class="cnt" id="c-offer">0/60</span></label>
+                <input id="f-offer" type="text" maxlength="60" placeholder="Ej. 2x1 en todo el menú, -25% esta semana">
+                <p class="fine">Sale en rojo en tu tarjeta y en tu ficha para que se note que hay descuento.</p>
               </div>
               <div class="fld">
                 <label for="f-hours">Horario (opcional) <span class="cnt" id="c-hours">0/70</span></label>
@@ -285,10 +286,10 @@
                 <p class="fine" id="hoursHint"></p>
               </div>
             </div>
-            <p class="sub">Datos para tu contrato (no se publican)</p>
+            <p class="sub">Datos para tu contrato (opcionales, no se publican)</p>
             <div class="two">
-              <div class="fld"><label for="f-legal">Nombre completo o razón social</label><input id="f-legal" type="text" maxlength="80" autocomplete="name"></div>
-              <div class="fld"><label for="f-doc">Cédula o NIT</label><input id="f-doc" type="text" maxlength="20" inputmode="numeric"></div>
+              <div class="fld"><label for="f-legal">Nombre completo o razón social (opcional)</label><input id="f-legal" type="text" maxlength="80" autocomplete="name"></div>
+              <div class="fld"><label for="f-doc">Cédula o NIT (opcional)</label><input id="f-doc" type="text" maxlength="20" inputmode="numeric"></div>
             </div>
             <p class="sub">Contacto público (pon al menos uno)</p>
             <div class="two">
@@ -319,10 +320,11 @@
               <span class="lbl" id="l-cats">Categorías</span>
               <p class="fine">Elige hasta 3. Tu anuncio aparece en todas, sin duplicarse.</p>
               <div class="catpick" id="catPick" role="group" aria-labelledby="l-cats"></div>
+              <div class="fld" id="catOtherBox" hidden><label for="f-catother">¿Cuál? Cuéntanos tu sector <span class="cnt" id="c-catother">0/40</span></label><input id="f-catother" type="text" maxlength="40" placeholder="Ej. Artesanías, lavandería, floristería"></div>
             </div>
           </div>
 
-          <div class="wstep" data-step="3" hidden>
+          <div class="wstep" data-step="4" hidden>
             <div class="opts" role="group" aria-label="Tu diseño">
               <button class="opt" type="button" id="optOwn" aria-pressed="true">
                 <span class="opt-ic"><span class="ic" data-ic="upload"></span></span>
@@ -334,7 +336,7 @@
               </button>
             </div>
 
-            <p class="dest-note" id="destNote" hidden><b>Este plan sale en 2 lugares:</b> arriba de todas las páginas (banner de lado a lado) y en su espacio propio de la portada (valla o tarjeta destacada). Por eso pedimos <b>2 imágenes</b>: una para cada lugar.</p>
+            <p class="dest-note" id="destNote" hidden><b>El Banner Plus sale en 2 lugares:</b> arriba de todas las páginas (banner de lado a lado, 1600 × 320 px) y en las ofertas destacadas (tarjeta, 1200 × 900 px). Por eso pedimos <b>2 imágenes</b>: una para cada lugar.</p>
 
             <div id="grpOwn">
               <span class="lbl" id="lblMain" hidden></span>
@@ -388,7 +390,7 @@
             </div>
           </div>
 
-          <div class="wstep" data-step="4" hidden>
+          <div class="wstep" data-step="3" hidden>
             <div class="fld" id="durBox">
               <span class="lbl" id="l-dur">Tiempo de publicación</span>
               <div class="chips" id="durs" role="group" aria-labelledby="l-dur"></div>
@@ -771,12 +773,13 @@
       <div class="fld"><label for="ed-brand">Negocio</label><input id="ed-brand" type="text" maxlength="40"></div>
       <div class="fld"><label for="ed-head">Título</label><input id="ed-head" type="text" maxlength="60"></div>
     </div>
-    <div class="fld"><label for="ed-body">Descripción</label><textarea id="ed-body" maxlength="300" rows="3"></textarea></div>
+    <div class="fld"><label for="ed-body">Descripción</label><textarea id="ed-body" maxlength="1000" rows="6"></textarea></div>
     <div class="two">
-      <div class="fld"><label for="ed-offer">Sello de oferta</label><input id="ed-offer" type="text" maxlength="16"></div>
+      <div class="fld"><label for="ed-offer">Promoción</label><input id="ed-offer" type="text" maxlength="60"></div>
       <div class="fld"><label for="ed-hours">Horario</label><input id="ed-hours" type="text" maxlength="70"></div>
     </div>
     <div class="fld"><span class="lbl">Categorías (hasta 3)</span><div class="catpick" id="ed-cats"></div></div>
+    <div class="fld" id="ed-catother-box" hidden><label for="ed-catother">Otro sector: ¿cuál?</label><input id="ed-catother" type="text" maxlength="40"></div>
     <div class="two">
       <div class="fld"><label for="ed-loc">Localidad o municipio</label><select id="ed-loc"></select></div>
       <div class="fld"><label for="ed-barrio">Zona o sector</label><input id="ed-barrio" type="text" maxlength="60"></div>

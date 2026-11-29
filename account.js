@@ -98,12 +98,13 @@
     var fields = baja
       ? [{ id: 'text', label: 'Cuéntanos por qué quieres eliminar tu anuncio', type: 'textarea', max: 500 }]
       : [{ id: 'text', label: '¿Qué quieres cambiar? (obligatorio)', type: 'textarea', max: 500 },
-         { id: 'offer', label: 'Nueva oferta corta (opcional, ej. -20%)', type: 'text', max: 20 },
-         { id: 'body', label: 'Nuevo texto del anuncio (opcional)', type: 'textarea', max: 300 },
-         { id: 'file', label: 'Nueva imagen (opcional)', type: 'file', hint: 'Primero la revisa el administrador; no se publica sola.' }];
+         { id: 'offer', label: 'Nueva promoción (opcional, ej. -20% esta semana)', type: 'text', max: 60 },
+         { id: 'body', label: 'Nuevo texto del anuncio (opcional)', type: 'textarea', max: 1000 },
+         { id: 'file', label: 'Nueva imagen (opcional)', type: 'file', hint: 'Primero la revisa el administrador; no se publica sola. ' + (C.hasTop(ad.tier) ? 'Medidas: tarjeta ' + C.tiers[ad.tier].size.w + ' × ' + C.tiers[ad.tier].size.h + ' px, banner de arriba ' + C.topSize.w + ' × ' + C.topSize.h + ' px.' : 'Medida: ' + C.tiers[ad.tier].size.w + ' × ' + C.tiers[ad.tier].size.h + ' px.') }];
+    if (!baja && C.hasTop(ad.tier)) fields.splice(3, 0, { id: 'which', label: 'Si cambias la imagen: ¿cuál quieres cambiar?', type: 'select', options: [['card', 'La imagen de la tarjeta (ofertas destacadas y directorio)'], ['top', 'El banner de arriba (de lado a lado)']] });
     PB.modal(baja ? 'Pedir que eliminemos tu anuncio' : 'Pedir un cambio en tu anuncio', 'Le llega al administrador. Cuando la revise te respondemos aquí en tu bandeja.', fields, 'Enviar solicitud', async function (v) {
       if (!v.text || v.text.length < 5) throw new Error('Cuéntanos qué necesitas (mínimo 5 letras).');
-      await B.sendChange({ adId: ad.id, brand: ad.brand, kind: kind, text: v.text, newOffer: v.offer, newText: v.body }, v.file);
+      await B.sendChange({ adId: ad.id, brand: ad.brand, kind: kind, text: v.text, newOffer: v.offer, newText: v.body, mediaFor: v.file && C.hasTop(ad.tier) ? v.which : 'card' , tierKey: ad.tier }, v.file);
       PB.setMsg($('myMsg'), 'Solicitud enviada. La revisamos y te respondemos en tu bandeja.', 'ok');
     });
   }

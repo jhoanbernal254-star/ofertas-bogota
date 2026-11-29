@@ -261,9 +261,10 @@
       top.appendChild(el('h3', '', n.subject)); top.appendChild(el('span', 'meta', PB.fmtDateTime(n.at))); c.appendChild(top);
       c.appendChild(el('p', 'meta', 'Cuenta: ' + PB.clip(n.userEmail || '', 80) + (ad ? ' · ' + PB.tierLabel(ad.tier) : ' · el anuncio ya no existe')));
       c.appendChild(el('p', '', n.text));
-      if (n.newOffer) c.appendChild(el('p', 'fine', 'Nueva oferta: ' + n.newOffer + (ad && ad.offer ? ' (ahora: ' + ad.offer + ')' : '')));
+      if (n.newOffer) c.appendChild(el('p', 'fine', 'Nueva promoción: ' + n.newOffer + (ad && ad.offer ? ' (ahora: ' + ad.offer + ')' : '')));
       if (n.newText) c.appendChild(el('p', 'fine', 'Nuevo texto: ' + n.newText));
-      var th = PB.thumbs({ media: n.media, media2: ad && n.media ? ad.media : null }, 'Imagen nueva propuesta', 'Imagen actual'); if (th) c.appendChild(th);
+      var forTop = n.mediaFor === 'top'; if (n.media) c.appendChild(el('p', 'fine', 'Imagen a cambiar: ' + (forTop ? 'el banner de arriba (1600 × 320)' : 'la tarjeta')));
+      var th = PB.thumbs({ media: n.media, media2: ad && n.media ? (forTop ? ad.media2 : ad.media) : null }, 'Imagen nueva propuesta', 'Imagen actual');  if (th) c.appendChild(th);
       if (done) { c.appendChild(el('p', 'meta', (n.status === 'atendido' ? 'Atendida' : n.status === 'rechazado' ? 'Rechazada' : 'Archivada') + (n.answer ? ' · ' + n.answer : ''))); return c; }
       var acts = el('div', 'acts');
       var yes = el('button', 'btn sm yellow', n.kind === 'baja' ? 'Desactivar el anuncio' : 'Aplicar el cambio'); yes.type = 'button'; yes.disabled = !ad;
@@ -511,7 +512,7 @@
   // ---------- Editor ----------
   function dateInput(ms) { var d = new Date(ms), p = function (x) { return (x < 10 ? '0' : '') + x; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
   function renderEditCats() {
-    var box = $('ed-cats'); box.textContent = '';
+    var box = $('ed-cats'); box.textContent = ''; $('ed-catother-box').hidden = editCats.indexOf(C.OTHER) < 0;
     C.categorias.forEach(function (name) {
       var on = editCats.indexOf(name) >= 0, b = el('button', 'cp'); b.type = 'button';
       b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.disabled = !on && editCats.length >= C.maxCats;
@@ -529,7 +530,7 @@
     PB.fillSelect($('ed-pal'), 'Elige…', C.palettes.map(function (p, i) { return [String(i), p.n]; }));
     var a = ad || { tier: 'pequeno', pal: 0, active: true, endsAt: Date.now() + C.termDays * PB.DAY };
     $('ed-brand').value = a.brand || ''; $('ed-head').value = a.headline || ''; $('ed-body').value = a.body || '';
-    $('ed-offer').value = a.offer || ''; $('ed-hours').value = a.hours || '';
+    $('ed-offer').value = a.offer || ''; $('ed-catother').value = a.catOther || ''; $('ed-hours').value = a.hours || '';
     editCats = ad ? PB.adCats(ad).slice() : []; renderEditCats();
     $('ed-loc').value = a.localidad || ''; $('ed-barrio').value = a.barrio || ''; $('ed-addr').value = a.address || '';
     $('ed-wa').value = a.whatsapp || ''; $('ed-phone').value = a.phone || ''; $('ed-email').value = a.mail || ''; $('ed-web').value = a.web || '';
@@ -592,7 +593,7 @@
       try {
         await B.saveAd({
           id: editing ? editing.id : null, brand: brand, headline: head, body: $('ed-body').value.trim(),
-          offer: $('ed-offer').value.trim(), hours: $('ed-hours').value.trim(), cats: editCats.slice(), categoria: editCats[0], localidad: $('ed-loc').value,
+          offer: $('ed-offer').value.trim(), hours: $('ed-hours').value.trim(), cats: editCats.slice(), categoria: editCats[0], catOther: editCats.indexOf(C.OTHER) >= 0 ? $('ed-catother').value.trim() : '', localidad: $('ed-loc').value,
           barrio: $('ed-barrio').value.trim(), address: $('ed-addr').value.trim(), whatsapp: wa || '', phone: ph || '', mail: ml || '', web: wb || '',
           tier: $('ed-tier').value || 'pequeno', pal: parseInt($('ed-pal').value, 10) || 0, active: $('ed-active').checked, endsAt: ends,
           startsAt: editing ? editing.startsAt : null, hadEnds: !!(editing && editing.endsAt)

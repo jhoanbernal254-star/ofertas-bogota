@@ -116,7 +116,7 @@
       g.font = '700 40px Arial, sans-serif'; g.fillText('OFERTAS BOGOTÁ', 80, 80);
       g.font = '800 96px Arial, sans-serif'; var y = wrap(ad.brand || 'Negocio', 80, 200, 920, 108, 3);
       g.font = '600 52px Arial, sans-serif'; if (ad.headline) y = wrap(ad.headline, 80, y + 20, 920, 64, 3);
-      if (ad.offer) { g.fillStyle = '#FFD21F'; g.fillRect(80, y + 30, Math.min(900, 60 + g.measureText(ad.offer).width * 1.4), 110); g.fillStyle = '#0B1535'; g.font = '800 70px Arial, sans-serif'; g.fillText(ad.offer, 110, y + 50); }
+      if (ad.offer) { ad = Object.assign({}, ad, { offer: ad.offer.length > 26 ? ad.offer.slice(0, 25) + '…' : ad.offer }); g.fillStyle = '#FFD21F'; g.fillRect(80, y + 30, Math.min(900, 60 + g.measureText(ad.offer).width * 1.4), 110); g.fillStyle = '#0B1535'; g.font = '800 70px Arial, sans-serif'; g.fillText(ad.offer, 110, y + 50); }
       g.fillStyle = pal.fg; g.font = '600 44px Arial, sans-serif';
       var loc = PB.locLine(ad); if (loc) g.fillText(loc, 80, 940);
       cv.toBlob(function (b) { resolve(b); }, 'image/jpeg', 0.9);
