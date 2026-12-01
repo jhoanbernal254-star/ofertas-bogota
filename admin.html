@@ -6,7 +6,10 @@
 <title>Administración · Ofertas Bogotá</title>
 <meta name="description" content="Directorio comercial y vitrina de ofertas de Bogotá y la Sabana. Encuentra negocios por localidad, zona y categoría.">
 <meta name="theme-color" content="#0F1B3F">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFD21F'/%3E%3Cg transform='translate(14 14) scale(1.5)' fill='none' stroke='%230B1535' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z'/%3E%3Ccircle cx='7.5' cy='7.5' r='1' fill='%230B1535'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
 <meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'">
@@ -16,10 +19,6 @@
 <body data-entry="admin" data-root="./">
 
 <!--BODY-->
-<div class="demo-bar" id="demoBar" hidden>
-  <div class="in"><strong>Vista de demostración:</strong> todo es de prueba y se guarda solo en este navegador. No se cobra dinero. <a href="#foot" id="demoMore">Opciones de prueba</a></div>
-</div>
-
 <div class="launch-bar" id="launchBar" hidden><div class="in"><span class="ic" data-ic="megaphone"></span><span id="launchText"></span> <a href="#anunciar">Publica tu negocio</a></div></div>
 
 <header class="top" id="top">
@@ -141,6 +140,7 @@
       <div class="in">
         <p class="crumbs"><a href="#inicio">Inicio</a> / <span>Directorio</span></p>
         <h1 class="h1" id="h-dir">Negocios en Bogotá y la Sabana</h1>
+        <p class="seo-intro" id="seoIntro" hidden></p>
         <form class="dsearch" id="dirSearch" role="search" aria-label="Buscar en el directorio">
           <label class="ds-q"><span class="ic" data-ic="search"></span><input id="fl-q" type="search" placeholder="Busca negocios, productos o servicios" aria-label="Buscar" autocomplete="off"></label>
           <button class="btn yellow" type="submit">Buscar</button>
@@ -457,14 +457,7 @@
           <button class="btn sm ghost" type="button" id="authReset">Olvidé mi contraseña</button>
         </div>
         <p class="msg" id="authMsg" role="status" aria-live="polite"></p>
-        <div id="demoLogins" hidden>
-          <p class="sub">Cuentas de prueba</p>
-          <div class="acts">
-            <button class="btn sm ghost" type="button" id="loginAdmin">Entrar como administrador</button>
-            <button class="btn sm ghost" type="button" id="loginAdv">Entrar como comerciante</button>
-          </div>
-        </div>
-      </form>
+        </form>
     </div>
   </section>
 
@@ -733,14 +726,6 @@
     <div class="fgrid" id="fGrid"></div>
     <div class="fbadges" id="fBadges"></div>
     <div class="fmails" id="fMails"></div>
-    <div class="demo" id="demoBanner" hidden>
-      <strong>Modo demostración</strong>
-      <p>Todo es de prueba y vive solo en este navegador (en otro celular o computador no se ve lo mismo). No se cobra dinero. Entra con las cuentas de prueba para ver el lado del comerciante y el del administrador.</p>
-      <div class="acts">
-        <button class="btn sm ghost-w" type="button" id="seedBtn">Cargar anuncios de ejemplo</button>
-        <button class="btn sm ghost-w" type="button" id="resetBtn">Borrar datos de prueba</button>
-      </div>
-    </div>
     <div class="fbar">
       <p id="footText"></p>
       <p class="legal-links" id="legalLinks"></p>

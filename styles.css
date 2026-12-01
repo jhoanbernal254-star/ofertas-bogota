@@ -927,3 +927,11 @@ body:has(#v-cuenta:not([hidden]) #cliBody) header.top, body:has(#v-cuenta:not([h
 .rt-list li { position: relative; padding-left: 28px; font-size: 17px; line-height: 1.5; color: #31406B; overflow-wrap: anywhere; }
 .rt-list li::before { content: ""; position: absolute; left: 4px; top: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 0 4px rgba(255,201,51,.25); }
 @media (max-width: 640px) { .about-card { padding: 18px; } .foffer b { font-size: 19px; } }
+
+/* ===== Páginas de búsqueda (SEO) ===== */
+.seo-intro { color: #C9D4EE; max-width: 760px; font-size: 16.5px; line-height: 1.6; margin: 12px 0 20px; }
+.seo-more { padding-top: 30px; padding-bottom: 20px; }
+.seo-more h2 { font-size: 18px; margin: 18px 0 8px; color: var(--navy); }
+.seo-more p { line-height: 2; color: #31406B; }
+.seo-more a { color: var(--navy); font-weight: 700; text-decoration: underline; text-decoration-color: var(--yellow); text-underline-offset: 3px; }
+.seo-more a:hover { background: var(--yellow); }

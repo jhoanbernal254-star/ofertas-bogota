@@ -411,14 +411,6 @@
     if (adm) { $('h-auth').textContent = 'Acceso de administración'; $('authToggle').hidden = true; $('nameFld').hidden = true; }
     if (state.authNotice) { PB.setMsg($('authMsg'), state.authNotice, 'err'); state.authNotice = ''; }
   };
-  async function demoLogin(kind) {
-    try {
-      B.ensureDemoUsers();
-      var a = B.demoAccounts[kind];
-      await B.signIn(a.email, a.pass);
-      location.hash = PB.entry === 'admin' ? '#admin' : '#cuenta';
-    } catch (err) { PB.setMsg($('authMsg'), PB.errText(err), 'err'); }
-  }
   PB.initAccount = function () {
     PB.setAuthMode('in');
     $('authToggle').addEventListener('click', function () { PB.setAuthMode(authMode === 'in' ? 'up' : 'in'); PB.setMsg($('authMsg'), '', ''); });
@@ -444,8 +436,6 @@
       try { await B.resetPassword(email); } catch (err) { /* no revelar si el correo existe */ }
       PB.setMsg(m, 'Si ese correo tiene cuenta, te enviamos un enlace para cambiar la contraseña.', 'ok');
     });
-    $('loginAdmin').addEventListener('click', function () { demoLogin('admin'); });
-    $('loginAdv').addEventListener('click', function () { demoLogin('adv'); });
   };
   PB.authMode = function () { return authMode; };
 })();

@@ -1,16 +1,14 @@
 /*
   Configuración de Ofertas Bogotá.
 
-  Mientras "mode" sea 'demo', todo funciona con datos de prueba guardados en tu navegador
-  (sin cuentas reales y sin cobros). Cuando conectes Firebase (mira el README),
-  cambia "mode" a 'firebase' y llena el bloque "firebase".
+  Conexión con Firebase: llena el bloque "firebase" más abajo (mira el README).
 
   Los precios, cupos y la promoción se pueden cambiar después desde el panel de administración.
   Los valores de aquí son los iniciales; lo que guardes desde el panel de administración tiene prioridad.
 */
 window.PB_CONFIG = {
-  version: '2026.11.28-c',
-  mode: 'firebase', // 'demo' | 'firebase'
+  version: '2026.11.30-c',
+  mode: 'firebase',
   brand: 'Ofertas Bogotá', // nombre provisional, cámbialo cuando lo definas
   functionsRegion: 'us-central1',
 
@@ -195,7 +193,7 @@ window.PB_CONFIG = {
 
 /*
   Junta los valores iniciales de arriba con lo que el administrador guardó en la base de datos
-  (precios, cupos, precio del diseño y promoción). Lo usan la página y el modo demostración.
+  (precios, cupos, precio del diseño y promoción). Los usa la página.
 */
 window.PB_CONFIG.resolve = function (raw) {
   var C = window.PB_CONFIG, c = raw || {};
@@ -363,3 +361,27 @@ window.PB_CONFIG.sizeLabel = function (tier) {
 window.PB_CONFIG.contractNo = function (o) {
   return 'OB-PUB-' + String(o.id || '').slice(-6).toUpperCase() + '-' + new Date(o.createdAt || Date.now()).getFullYear();
 };
+
+/* ---------- Páginas de búsqueda (SEO): una por categoría y una por localidad o municipio ---------- */
+window.PB_CONFIG.slug = function (s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); };
+window.PB_CONFIG.landings = function () {
+  var C = window.PB_CONFIG, out = [];
+  C.categorias.forEach(function (name) {
+    var m = C.catMeta[name] || {}, low = name.toLowerCase(), other = name === C.OTHER, d = (m.desc || '').replace(/\.$/, '');
+    out.push({ slug: C.slug(name) + '-en-bogota', type: 'cat', name: name, filters: { cat: name },
+      title: (other ? 'Otros negocios y servicios' : name) + ' en Bogotá y la Sabana · Ofertas Bogotá',
+      desc: (other ? 'Otros negocios y servicios' : 'Directorio de ' + low) + ' en Bogotá y la Sabana. ' + d + '. Mira ofertas, ubicación y contacta por WhatsApp.',
+      h1: (other ? 'Otros negocios y servicios' : name) + ' en Bogotá y la Sabana',
+      intro: (other ? 'Negocios y servicios de todo tipo en Bogotá y la Sabana. ' : 'Encuentra ' + low + ' cerca de ti en Bogotá y la Sabana. ') + d + '. Filtra por localidad, compara negocios y escríbeles directo por WhatsApp. Cada anuncio lo publica su propio dueño.' });
+  });
+  C.localidades.concat(C.municipios).forEach(function (loc) {
+    var muni = C.municipios.indexOf(loc) >= 0, z = (C.zonas && C.zonas[loc]) || [];
+    out.push({ slug: 'negocios-en-' + C.slug(loc), type: 'loc', name: loc, filters: { loc: loc },
+      title: 'Negocios y ofertas en ' + loc + (muni ? ', Sabana de Bogotá' : ', Bogotá') + ' · Ofertas Bogotá',
+      desc: 'Directorio de negocios, promociones y servicios en ' + loc + (muni ? ' (Sabana de Bogotá)' : ', Bogotá') + '. Restaurantes, tiendas, salud, belleza y más, con contacto directo por WhatsApp.',
+      h1: 'Negocios y ofertas en ' + loc,
+      intro: 'Descubre negocios, promociones y servicios en ' + loc + (z.length ? ' (' + z.join(', ') + ')' : '') + (muni ? ', en la Sabana de Bogotá' : ', Bogotá') + '. Están organizados por categoría para que encuentres rápido lo que buscas y los contactes directo por WhatsApp.' });
+  });
+  return out;
+};
+window.PB_CONFIG.landingHref = function (type, name) { var C = window.PB_CONFIG; return (type === 'cat' ? C.slug(name) + '-en-bogota' : 'negocios-en-' + C.slug(name)); };

@@ -39,9 +39,7 @@
     $('loginLink').hidden = logged;
     $('logoutBtn').hidden = !logged;
     $('navCuenta').hidden = !logged;
-    var demo = B.mode === 'demo';
-    $('demoBar').hidden = !demo; $('demoBanner').hidden = !demo; $('demoLogins').hidden = !demo;
-    $('footText').textContent = C.brand + ' · ' + (demo ? 'Demostración, sin cobros reales' : 'Bogotá y la Sabana') + ' · v' + (C.version || '?');
+    $('footText').textContent = C.brand + ' · ' + (B.footNote || 'Bogotá y la Sabana') + ' · v' + (C.version || '?');
     var lb = $('launchBar'), lon = PB.launchOn() && ENTRY !== 'admin';
     lb.hidden = !lon; if (lon) $('launchText').textContent = 'Lanzamiento: publica tu negocio gratis hasta el ' + C.launchUntilLabel(state.config) + '.';
     $('brandLink').setAttribute('href', ENTRY === 'admin' ? '#admin' : '#inicio');
@@ -57,6 +55,14 @@
   async function doLogout() { try { await B.signOut(); } catch (e) {} location.hash = '#inicio'; }
 
   function renderLegal(id) { PB.renderLegalDoc(id, $('legalBody')); }
+
+  // Páginas de búsqueda (SEO): el HTML trae data-landing y aquí se aplica el filtro correspondiente.
+  var LAND = null;
+  (function () {
+    var slug = document.body.getAttribute('data-landing'); if (!slug) return;
+    C.landings().forEach(function (l) { if (l.slug === slug) LAND = l; });
+    if (LAND) { PB.setFilters(LAND.filters); if (!location.hash || location.hash === '#inicio') history.replaceState(null, '', location.pathname + location.search + '#directorio'); }
+  })();
 
   function route() {
     var p = parseHash(), v = p.view;
@@ -74,6 +80,10 @@
     if (v === 'directorio' && p.q && (p.q.get('cat') || p.q.get('loc') || p.q.get('q'))) {
       PB.setFilters({ cat: p.q.get('cat') || '', loc: p.q.get('loc') || '', q: p.q.get('q') || '' });
       history.replaceState(null, '', '#directorio');
+    }
+    if (LAND && v === 'directorio') {
+      var ff = state.filters, same = (ff.cat || '') === (LAND.filters.cat || '') && (ff.loc || '') === (LAND.filters.loc || '') && !ff.q && !ff.zona;
+      $('h-dir').textContent = same ? LAND.h1 : 'Negocios en Bogotá y la Sabana'; $('seoIntro').hidden = !same;
     }
     state.fichaId = v === 'ficha' ? p.id : null;
     state.contractId = v === 'contrato' ? p.id : null;
@@ -143,8 +153,7 @@
     });
     if ($('ctBack')) $('ctBack').addEventListener('click', function (e) { if (history.length > 1) { e.preventDefault(); history.back(); } });
     $('legalBack').addEventListener('click', function (e) { if (history.length > 1) { e.preventDefault(); history.back(); } });
-    $('seedBtn').addEventListener('click', function () { B.seed(); });
-    $('resetBtn').addEventListener('click', function () { B.reset(); (PB.resetAdminCfg && PB.resetAdminCfg()); location.hash = '#inicio'; });
+    if (B.uiInit) B.uiInit($);
     renderAll();
     var timer = setTimeout(function () { if (state.status === 'loading') { state.status = 'slow'; renderAll(); } }, 10000);
     try { await B.init(); } catch (e) { clearTimeout(timer); state.status = 'error'; renderAll(); return; }

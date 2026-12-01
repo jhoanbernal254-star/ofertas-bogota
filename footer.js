@@ -43,8 +43,8 @@
     function col(title, names, key, all, allHref) {
       var d = el('div'), ul = el('ul'); d.appendChild(el('h4', '', title));
       names.forEach(function (name) {
-        var l = el('li'), a = el('a', '', name); a.href = '#directorio';
-        a.addEventListener('click', function () { var o = {}; o[key] = name; PB.setFilters(o); });
+        var l = el('li'), a = el('a', '', name); a.href = (document.body.getAttribute('data-root') || './') + C.landingHref(key === 'cat' ? 'cat' : 'loc', name);
+        a.addEventListener('click', function (e) { if (document.body.getAttribute('data-entry') !== 'public') return; e.preventDefault(); var o = {}; o[key] = name; PB.setFilters(o); PB.go('#directorio'); });
         l.appendChild(a); ul.appendChild(l);
       });
       var l = el('li', 'all'), a = el('a', '', all + ' ›'); a.href = allHref;

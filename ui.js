@@ -4,7 +4,7 @@
   var C = window.PB_CONFIG;
   var PB = window.PB = {};
   PB.C = C;
-  PB.B = (C.mode === 'firebase' && window.PBFirebase) ? window.PBFirebase : window.PBDemo;
+  PB.B = window.PBFirebase || window.PBDemo;
   PB.DAY = 86400000;
   PB.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   PB.STATUS = { revision: 'En revisión', por_pagar: 'Aceptada: falta pagar', pago_reportado: 'Pago avisado', aprobado: 'Publicado', rechazado: 'No aceptada' };
